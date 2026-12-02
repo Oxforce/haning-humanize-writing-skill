@@ -1,0 +1,12 @@
+# 本机个人配置（含个人白名单/样文路径，不入库）
+config.md
+
+# OS & Python
+.DS_Store
+__pycache__/
+*.pyc
+
+# 本地临时目录与测试产物
+_to_delete/
+.package-temp-*/
+.install-test-*/

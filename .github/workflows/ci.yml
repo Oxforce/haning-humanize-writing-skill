@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile Python files
+        run: >-
+          python -m py_compile
+          scripts/check.py scripts/voiceprint.py
+          evals/run_evals.py evals/run_cli_evals.py evals/validate_skill.py
+          tools/verify_package.py
+      - name: Validate skill structure and public boundary
+        run: python evals/validate_skill.py
+      - name: Run behavior regressions
+        run: python evals/run_evals.py
+      - name: Run CLI contract tests
+        run: python evals/run_cli_evals.py
+      - name: Verify committed runtime package
+        run: python tools/verify_package.py
+      - name: Test installer failure safety
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./evals/test_install.ps1
+      - name: Rebuild and verify runtime package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $package = Join-Path '${{ runner.temp }}' 'haning-humanize-writing.skill'
+          ./tools/build-skill.ps1 -OutputPath $package
+          python tools/verify_package.py $package

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Haning 中文行文自然化"
+  short_description: "让中文稿件更自然，同时守住事实、术语、作者声纹与披露边界"
+  default_prompt: "Use $haning-humanize-writing to revise this Chinese draft for naturalness while preserving facts, terminology, disclosure, and the author voice."
